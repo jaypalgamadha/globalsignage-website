@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://globalsignage.in/sitemap.xml
