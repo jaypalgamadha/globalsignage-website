@@ -160,5 +160,49 @@
   var toTop = document.querySelector(".to-top");
   window.addEventListener("scroll", function () { toTop.classList.toggle("is-visible", window.scrollY > 600); }, { passive: true });
 
+
+  // Scroll animations: mark elements, then reveal them as they enter the screen.
+  var groups = [
+    // [selector, direction, delay step between siblings in seconds]
+    [".eyebrow:not(.service-dialog .eyebrow)", "up", 0], [".title", "up", 0], [".section-lead", "up", 0],
+    [".about-photo-main", "left", 0], [".about-photo-small", "right", 0], [".about-badge", "zoom", 0],
+    [".about-text p", "up", .12], [".check-list li", "up", .08], [".about-text .link-arrow", "up", 0],
+    [".product-card", "up", .07], [".steps-title", "up", 0], [".steps-list li", "up", .18],
+    [".cap-list li", "left", .08], [".cap-photo", "right", 0], [".work-carousel", "up", 0],
+    [".center-head .link-arrow", "up", 0], [".contact-card", "up", .08], [".contact-cards .button", "up", 0],
+    [".map-wrapper", "right", 0], [".footer-grid > div", "up", .1]
+  ];
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        el.classList.add("is-visible");
+        observer.unobserve(el);
+        // Once in place, drop the animation classes so hover effects work normally again.
+        var wait = (parseFloat(el.style.getPropertyValue("--delay")) || 0) * 1000 + 900;
+        setTimeout(function () { el.classList.remove("reveal", "up", "left", "right", "zoom", "is-visible"); el.style.removeProperty("--delay"); }, wait);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    groups.forEach(function (g) {
+      var els = Array.prototype.slice.call(document.querySelectorAll(g[0]));
+      var perRow = new Map();
+      els.forEach(function (el) {
+        if (el.closest(".service-dialog, .lightbox") || el.classList.contains("reveal")) return;
+        // Siblings in the same parent get a growing delay, so cards arrive one after another.
+        var n = perRow.get(el.parentNode) || 0;
+        perRow.set(el.parentNode, n + 1);
+        el.style.setProperty("--delay", Math.min(n * g[2], .6) + "s");
+        el.classList.add("reveal", g[1]);
+        observer.observe(el);
+      });
+    });
+  }
+
+  // Header shadow after scrolling.
+  var header = document.querySelector(".site-header");
+  window.addEventListener("scroll", function () { header.classList.toggle("is-scrolled", window.scrollY > 10); }, { passive: true });
+
   document.getElementById("year").textContent = new Date().getFullYear();
 })();
