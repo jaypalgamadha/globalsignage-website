@@ -1,4 +1,4 @@
-// Mobile menu, photo lightbox and footer year for the Global Signage website.
+// Mobile menu, photo lightbox, service photos and footer year for the Global Signage website.
 (function () {
   var menuButton = document.querySelector(".menu-button");
   var mobileNav = document.getElementById("mobile-navigation");
@@ -55,6 +55,75 @@
     if (e.key === "Escape") close(false);
     if (e.key === "ArrowRight") show(current + 1);
     if (e.key === "ArrowLeft") show(current - 1);
+  });
+
+
+  // Service cards: show that service's photos, with a WhatsApp quote button.
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".service-card"));
+  var sOverlay = document.querySelector(".service-overlay");
+  var sBox = document.querySelector(".service-dialog");
+  var sImg = sBox.querySelector(".service-photo img");
+  var sThumbs = sBox.querySelector(".service-thumbs");
+  var sPrev = sBox.querySelector(".sp-prev");
+  var sNext = sBox.querySelector(".sp-next");
+  var sPhotos = [], sIndex = 0, sOpener = null;
+  var waBase = "https://wa.me/919375341141?text=";
+  function sShow(i) {
+    sIndex = (i + sPhotos.length) % sPhotos.length;
+    sImg.src = sPhotos[sIndex];
+    Array.prototype.forEach.call(sThumbs.children, function (t, k) { t.setAttribute("aria-current", String(k === sIndex)); });
+  }
+  function sOpen(card) {
+    sOpener = card;
+    var title = card.querySelector("h3").textContent;
+    sPhotos = (window.SERVICE_PHOTOS || [])[Number(card.dataset.service)] || [];
+    sBox.querySelector("#service-title").textContent = title;
+    sBox.querySelector(".service-text").textContent = card.querySelector("p").textContent;
+    sImg.alt = title;
+    sThumbs.innerHTML = "";
+    sPhotos.forEach(function (src, k) {
+      var b = document.createElement("button");
+      b.setAttribute("aria-label", "Photo " + (k + 1));
+      var im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy";
+      b.appendChild(im); b.addEventListener("click", function () { sShow(k); });
+      sThumbs.appendChild(b);
+    });
+    var many = sPhotos.length > 1;
+    sPrev.hidden = sNext.hidden = sThumbs.hidden = !many;
+    sBox.querySelector(".service-photo").hidden = sPhotos.length === 0;
+    if (sPhotos.length) sShow(0);
+    sBox.querySelector(".service-quote").href = waBase + encodeURIComponent("Hi Global Signage, I want a quote for " + title);
+    sOverlay.hidden = false; sBox.hidden = false;
+    document.body.style.overflow = "hidden";
+    sBox.scrollTop = 0;
+    sBox.querySelector(".service-close").focus();
+    history.pushState({ servicePhotos: true }, "");
+  }
+  function sClose(fromHistory) {
+    if (sBox.hidden) return;
+    sOverlay.hidden = true; sBox.hidden = true;
+    document.body.style.overflow = "";
+    if (sOpener) sOpener.focus();
+    if (!fromHistory && history.state && history.state.servicePhotos) history.back();
+  }
+  cards.forEach(function (c) { c.addEventListener("click", function () { sOpen(c); }); });
+  sBox.querySelector(".service-close").addEventListener("click", function () { sClose(false); });
+  sOverlay.addEventListener("click", function () { sClose(false); });
+  sPrev.addEventListener("click", function () { sShow(sIndex - 1); });
+  sNext.addEventListener("click", function () { sShow(sIndex + 1); });
+  var touchX = null;
+  sImg.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+  sImg.addEventListener("touchend", function (e) {
+    if (touchX === null || sPhotos.length < 2) return;
+    var dx = e.changedTouches[0].clientX - touchX; touchX = null;
+    if (Math.abs(dx) > 40) sShow(sIndex + (dx < 0 ? 1 : -1));
+  });
+  window.addEventListener("popstate", function () { sClose(true); });
+  document.addEventListener("keydown", function (e) {
+    if (sBox.hidden) return;
+    if (e.key === "Escape") sClose(false);
+    if (e.key === "ArrowRight") sShow(sIndex + 1);
+    if (e.key === "ArrowLeft") sShow(sIndex - 1);
   });
 
   document.getElementById("year").textContent = new Date().getFullYear();
