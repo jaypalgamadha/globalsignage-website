@@ -1,4 +1,4 @@
-// Mobile menu, photo lightbox, service photos and footer year for the Global Signage website.
+// Mobile menu, hero slider, work carousel, photo viewers and footer year for the Global Signage website.
 (function () {
   var menuButton = document.querySelector(".menu-button");
   var mobileNav = document.getElementById("mobile-navigation");
@@ -125,6 +125,40 @@
     if (e.key === "ArrowRight") sShow(sIndex + 1);
     if (e.key === "ArrowLeft") sShow(sIndex - 1);
   });
+
+
+  // Hero slider: changes every 6 seconds, arrows and dots move it by hand.
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".hero .slide"));
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".hero-dots button"));
+  var slideIndex = 0, timer = null;
+  function goTo(i) {
+    slideIndex = (i + slides.length) % slides.length;
+    slides.forEach(function (sl, k) {
+      sl.classList.toggle("is-active", k === slideIndex);
+      sl.setAttribute("aria-hidden", String(k !== slideIndex));
+    });
+    dots.forEach(function (d, k) { if (k === slideIndex) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+  }
+  function restart() {
+    clearInterval(timer);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(function () { goTo(slideIndex + 1); }, 6000);
+  }
+  if (slides.length > 1) {
+    document.querySelector(".hero-prev").addEventListener("click", function () { goTo(slideIndex - 1); restart(); });
+    document.querySelector(".hero-next").addEventListener("click", function () { goTo(slideIndex + 1); restart(); });
+    dots.forEach(function (d, k) { d.addEventListener("click", function () { goTo(k); restart(); }); });
+    restart();
+  }
+
+  // Recent work carousel arrows.
+  var track = document.querySelector(".work-track");
+  function scrollWork(dir) { track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: "smooth" }); }
+  document.querySelector(".work-prev").addEventListener("click", function () { scrollWork(-1); });
+  document.querySelector(".work-next").addEventListener("click", function () { scrollWork(1); });
+
+  // Back-to-top button appears after scrolling down.
+  var toTop = document.querySelector(".to-top");
+  window.addEventListener("scroll", function () { toTop.classList.toggle("is-visible", window.scrollY > 600); }, { passive: true });
 
   document.getElementById("year").textContent = new Date().getFullYear();
 })();
