@@ -170,7 +170,7 @@
     [".product-card", "up", .07], [".steps-title", "up", 0], [".steps-list li", "up", .18],
     [".cap-list li", "left", .08], [".cap-photo", "right", 0], [".work-carousel", "up", 0],
     [".center-head .link-arrow", "up", 0], [".contact-card", "up", .08], [".contact-cards .button", "up", 0],
-    [".map-wrapper", "right", 0], [".footer-grid > div", "up", .1]
+    [".map-wrapper", "right", 0], [".stat", "up", .12], [".footer-grid > div", "up", .1]
   ];
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduce && "IntersectionObserver" in window) {
@@ -198,6 +198,27 @@
         observer.observe(el);
       });
     });
+  }
+
+
+  // Counters count up from 0 when they come into view.
+  function countUp(el) {
+    var to = Number(el.dataset.to), start = null, dur = 1800;
+    function tick(t) {
+      if (start === null) start = t;
+      var k = Math.min((t - start) / dur, 1);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    }
+    el.textContent = "0";
+    requestAnimationFrame(tick);
+  }
+  var counters = Array.prototype.slice.call(document.querySelectorAll(".count"));
+  if (!reduce && "IntersectionObserver" in window) {
+    var countObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { countUp(e.target); countObs.unobserve(e.target); } });
+    }, { threshold: 0.6 });
+    counters.forEach(function (c) { c.textContent = "0"; countObs.observe(c); });
   }
 
   // Header shadow after scrolling.
