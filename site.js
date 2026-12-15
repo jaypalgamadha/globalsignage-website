@@ -91,6 +91,7 @@
     var many = sPhotos.length > 1;
     sPrev.hidden = sNext.hidden = sThumbs.hidden = !many;
     sBox.querySelector(".service-photo").hidden = sPhotos.length === 0;
+    sBox.querySelector(".service-empty").hidden = sPhotos.length > 0;
     if (sPhotos.length) sShow(0);
     sBox.querySelector(".service-quote").href = waBase + encodeURIComponent("Hi Global Signage, I want a quote for " + title);
     sOverlay.hidden = false; sBox.hidden = false;

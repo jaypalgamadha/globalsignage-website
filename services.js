@@ -1,15 +1,18 @@
-// Photos shown when a visitor taps a service under "What we do".
-// To add a photo: put the picture in img/services/ and add its file name to that service's list.
-// Each service is in the same order as on the page (1 = Flex Printing ... 10 = Installation / Fitting).
+// Photos shown when a visitor taps a product under "Our Products".
+// To add a photo: put the picture in img/ (for example img/frosted-1.webp) and add its file name to that product's list.
+// Products are in the same order as on the page. An empty list shows "Photos coming soon".
 window.SERVICE_PHOTOS = [
-  /* 1  Flex Printing */               ["img/work-1.webp"],
-  /* 2  Vinyl Printing & Stickers */   ["img/work-9.webp"],
-  /* 3  Eco-Solvent Printing */        ["img/work-1.webp"],
-  /* 4  Sunboard / Foam Board */       ["img/work-8.webp"],
-  /* 5  Glow Sign Boards */            ["img/work-7.webp"],
-  /* 6  LED & Acrylic Letter Boards */ ["img/work-2.webp", "img/work-5.webp"],
-  /* 7  ACP / Shop Front Boards */     ["img/work-6.webp"],
-  /* 8  Vehicle Branding */            ["img/work-3.webp"],
-  /* 9  Banners & Standees */          ["img/work-4.webp"],
-  /* 10 Installation / Fitting */      ["img/work-9.webp", "img/work-6.webp"],
+  /* 1  Flex Banner Hoarding */   ["img/work-1.webp"],
+  /* 2  Vinyl Sticker Print */    ["img/work-9.webp"],
+  /* 3  One-Way Vision Print */   [],
+  /* 4  Fabric Profile Board */   [],
+  /* 5  LED Sign Board */         ["img/work-2.webp", "img/work-7.webp", "img/work-5.webp"],
+  /* 6  Canvas Wallpaper */       [],
+  /* 7  Vehicle Branding */       ["img/work-3.webp"],
+  /* 8  Clip-On Frame */          [],
+  /* 9  Frosted Glass Film */     [],
+  /* 10 Backdrop Stand */         [],
+  /* 11 Canopy / Rollup Standy */ ["img/work-4.webp"],
+  /* 12 Exhibition Branding */    [],
+  /* 13 Event Branding */         [],
 ];
